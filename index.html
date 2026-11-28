@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b45">
+<title>VoiceSaathi – రైతు సహాయకుడు</title>
+<style>
+:root{--green:#176b45;--light:#eaf6ee;--ink:#183126;--muted:#60756a}
+*{box-sizing:border-box}body{margin:0;background:#f5faf6;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Telugu",sans-serif}
+header{background:var(--green);color:white;padding:24px 18px 28px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:27px}header p{margin:8px 0 0;opacity:.94}
+main{max-width:720px;margin:18px auto;padding:0 14px}
+.card{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 3px 16px #18312610}
+h2{font-size:19px;margin:0 0 12px}.hint{color:var(--muted);font-size:14px;line-height:1.5}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:650;cursor:pointer}
+.primary{background:var(--green);color:white}.secondary{background:var(--light);color:var(--green)}
+input{width:100%;padding:14px;border:1px solid #cbd9cf;border-radius:12px;font-size:16px;margin:8px 0 12px}
+#answer{white-space:pre-wrap;line-height:1.7;background:#f1f8f2;border-radius:12px;padding:14px;min-height:75px}
+.chips button{font-size:14px;padding:10px;margin:4px 4px 4px 0}
+.notice{font-size:13px;color:#75521b;background:#fff7e4;padding:12px;border-radius:12px;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px 18px 28px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌱 VoiceSaathi</h1>
+  <p>రైతుల కోసం తెలుగు వాయిస్ సహాయకుడు</p>
+</header>
+<main>
+  <section class="card">
+    <h2>మీ ప్రశ్న అడగండి</h2>
+    <p class="hint">మైక్ నొక్కి తెలుగులో మాట్లాడండి లేదా కింద టైప్ చేయండి.</p>
+    <div class="actions">
+      <button class="primary" id="micBtn" onclick="startVoice()">🎤 మాట్లాడండి</button>
+      <button class="secondary" onclick="clearAll()">తుడిచేయండి</button>
+    </div>
+    <input id="question" placeholder="ఉదా: వరి పంటలో పురుగు సమస్య ఎలా గుర్తించాలి?" />
+    <button class="primary" style="width:100%" onclick="getAnswer()">సమాధానం చూపించు</button>
+  </section>
+
+  <section class="card">
+    <h2>త్వరిత ప్రశ్నలు</h2>
+    <div class="chips">
+      <button class="secondary" onclick="ask('వరి పంటకు సాధారణ సంరక్షణ సూచనలు చెప్పండి')">🌾 వరి సంరక్షణ</button>
+      <button class="secondary" onclick="ask('పంటలో పురుగు సమస్యను ఎలా గుర్తించాలి?')">🐛 పురుగు సమస్య</button>
+      <button class="secondary" onclick="ask('వాతావరణ సమాచారం ఎలా తెలుసుకోవాలి?')">🌦️ వాతావరణం</button>
+      <button class="secondary" onclick="ask('పంట మార్కెట్ ధర ఎక్కడ తెలుసుకోవాలి?')">💰 మార్కెట్ ధర</button>
+      <button class="secondary" onclick="ask('రైతు ప్రభుత్వ పథకాల సమాచారం ఎక్కడ దొరుకుతుంది?')">🏛️ పథకాలు</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>VoiceSaathi సమాధానం</h2>
+    <div id="answer">మీ ప్రశ్నకు సమాధానం ఇక్కడ కనిపిస్తుంది.</div>
+    <div class="actions" style="margin-top:12px">
+      <button class="secondary" onclick="speakAnswer()">🔊 సమాధానం వినండి</button>
+    </div>
+  </section>
+
+  <div class="notice"><b>డెమో గమనిక:</b> ఇది ప్రోటోటైప్. వాతావరణం, మార్కెట్ ధరలు, పురుగుమందుల వినియోగం వంటి నిర్ణయాలకు తాజా అధికారిక వ్యవసాయ శాఖ / స్థానిక నిపుణుల సమాచారాన్ని తప్పనిసరిగా ధృవీకరించండి. ఈ డెమో నిజ-సమయ ధరలు లేదా వాతావరణ డేటాను చూపదు.</div>
+</main>
+<footer>VoiceSaathi Prototype • రైతులకు సమాచారం సులభంగా అందించేందుకు</footer>
+<script>
+let recognition;
+function ask(text){document.getElementById('question').value=text;getAnswer();}
+function clearAll(){document.getElementById('question').value='';document.getElementById('answer').textContent='మీ ప్రశ్నకు సమాధానం ఇక్కడ కనిపిస్తుంది.';}
+function startVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('ఈ బ్రౌజర్‌లో వాయిస్ టైపింగ్ అందుబాటులో లేదు. దయచేసి కీబోర్డ్ మైక్ ఉపయోగించి ప్రశ్న టైప్ చేయండి.');return;}
+  recognition=new SR(); recognition.lang='te-IN'; recognition.interimResults=false; recognition.maxAlternatives=1;
+  const btn=document.getElementById('micBtn'); btn.textContent='🎙️ వింటున్నాను...';
+  recognition.onresult=e=>{document.getElementById('question').value=e.results[0][0].transcript;getAnswer();};
+  recognition.onerror=e=>alert('మైక్ ఉపయోగించలేకపోయాం. మైక్ అనుమతి ఇవ్వండి లేదా టైప్ చేయండి. ('+e.error+')');
+  recognition.onend=()=>btn.textContent='🎤 మాట్లాడండి';
+  recognition.start();
+}
+function getAnswer(){
+ const q=document.getElementById('question').value.trim();
+ if(!q){document.getElementById('answer').textContent='ముందుగా ఒక ప్రశ్న టైప్ చేయండి లేదా మాట్లాడండి.';return;}
+ let a='';
+ if(/వాతావరణ|వర్షం|ఎండ|weather/.test(q)){
+  a='ఈ డెమోలో ప్రత్యక్ష వాతావరణ సమాచారం లేదు. మీ గ్రామానికి సంబంధించిన తాజా వర్ష సూచన కోసం భారత వాతావరణ శాఖ (IMD) లేదా స్థానిక వ్యవసాయ అధికారుల సమాచారం చూడండి. వర్ష సూచనను బట్టి నీటిపారుదల లేదా మందుల పిచికారీ నిర్ణయం తీసుకునే ముందు నిపుణులను సంప్రదించండి.';
+ }else if(/ధర|మార్కెట్|ధాన్యం|రేటు/.test(q)){
+  a='ఈ డెమో నిజ-సమయ మార్కెట్ ధరలను పొందడం లేదు. మీ పంట, మార్కెట్ యార్డ్, తేదీ ఆధారంగా తాజా ధరను అధికారిక e-NAM లేదా సమీప వ్యవసాయ మార్కెట్ యార్డ్‌లో ధృవీకరించండి.';
+ }else if(/పథకం|ప్రభుత్వ|సబ్సిడీ/.test(q)){
+  a='రైతు పథకాల అర్హత, దరఖాస్తు తేదీలు మారవచ్చు. తాజా వివరాల కోసం మీ గ్రామ/మండల వ్యవసాయ అధికారిని లేదా రాష్ట్ర వ్యవసాయ శాఖ అధికారిక వెబ్‌సైట్‌ను సంప్రదించండి. ఆధార్, బ్యాంకు వివరాలను అపరిచితులకు ఇవ్వవద్దు.';
+ }else if(/పురుగు|తెగులు|రోగం|ఆకు|మచ్చ/.test(q)){
+  a='పంట సమస్యను గుర్తించడానికి పంట పేరు, మొక్క వయస్సు, లక్షణాలు, సమస్య మొదలైన తేదీ వంటి వివరాలు అవసరం. ఆకులు/కాండం ఫోటో తీసి స్థానిక వ్యవసాయ విస్తరణ అధికారి లేదా కృషి విజ్ఞాన కేంద్రాన్ని సంప్రదించండి. నిర్ధారణ లేకుండా పురుగుమందు వాడకండి.';
+ }else if(/వరి|పంట|సాగు|విత్తన|నీరు/.test(q)){
+  a='పంట సంరక్షణ సూచనలు పంట రకం, నేల, ప్రాంతం, వాతావరణంపై ఆధారపడతాయి. నాణ్యమైన ధృవీకరించిన విత్తనాలు వాడండి, పొలాన్ని క్రమం తప్పకుండా పరిశీలించండి, నీటి వినియోగాన్ని స్థానిక వ్యవసాయ సలహా ప్రకారం నిర్వహించండి. మీ మండల వ్యవసాయ అధికారిని సంప్రదిస్తే ప్రాంతానికి సరిపోయే సూచనలు పొందవచ్చు.';
+ }else{
+  a='మీ ప్రశ్న అందింది. మరింత సరైన సహాయం కోసం పంట పేరు, మీ జిల్లా/మండలం, సమస్య లక్షణాలు వంటి వివరాలు చెప్పండి. ముఖ్యమైన వ్యవసాయ నిర్ణయాలకు స్థానిక వ్యవసాయ అధికారుల సలహాను ధృవీకరించండి.';
+ }
+ document.getElementById('answer').textContent=a;
+}
+function speakAnswer(){
+ const text=document.getElementById('answer').textContent;
+ if(!('speechSynthesis' in window)){alert('ఈ బ్రౌజర్‌లో చదివి వినిపించే సదుపాయం లేదు.');return;}
+ const u=new SpeechSynthesisUtterance(text);u.lang='te-IN';speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+</script>
+</body>
+</html>

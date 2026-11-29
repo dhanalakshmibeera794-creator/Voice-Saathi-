@@ -1,0 +1,36 @@
+name: VoiceSaathi Docker Test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  docker-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker compose build
+
+      - name: Start app
+        run: docker compose up -d
+
+      - name: Test app
+        run: |
+          for i in {1..10}; do
+            if curl -f http://localhost:3000; then
+              echo "VoiceSaathi is running!"
+              exit 0
+            fi
+            sleep 3
+          done
+          docker compose logs
+          exit 1
+
+      - name: Stop app
+        if: always()
+        run: docker compose down

@@ -58,7 +58,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:12px 18px 28p
       <button class="secondary" onclick="speakAnswer()">🔊 సమాధానం వినండి</button>
     </div>
   </section>
-
+<section class="card">
+  <h2>📋 గత ప్రశ్నలు</h2>
+  <p class="hint">మీరు ఇంతకుముందు అడిగిన ప్రశ్నలు ఇక్కడ కనిపిస్తాయి.</p>
+  <ul id="historyList"></ul>
+  <button class="secondary" onclick="clearHistory()">History తుడిచేయి</button>
+</section>
   <div class="notice"><b>డెమో గమనిక:</b> ఇది ప్రోటోటైప్. వాతావరణం, మార్కెట్ ధరలు, పురుగుమందుల వినియోగం వంటి నిర్ణయాలకు తాజా అధికారిక వ్యవసాయ శాఖ / స్థానిక నిపుణుల సమాచారాన్ని తప్పనిసరిగా ధృవీకరించండి. ఈ డెమో నిజ-సమయ ధరలు లేదా వాతావరణ డేటాను చూపదు.</div>
 </main>
 <footer>VoiceSaathi Prototype • రైతులకు సమాచారం సులభంగా అందించేందుకు</footer>
@@ -94,12 +99,41 @@ function getAnswer(){
   a='మీ ప్రశ్న అందింది. మరింత సరైన సహాయం కోసం పంట పేరు, మీ జిల్లా/మండలం, సమస్య లక్షణాలు వంటి వివరాలు చెప్పండి. ముఖ్యమైన వ్యవసాయ నిర్ణయాలకు స్థానిక వ్యవసాయ అధికారుల సలహాను ధృవీకరించండి.';
  }
  document.getElementById('answer').textContent=a;
+saveHistory(q,a);
 }
 function speakAnswer(){
  const text=document.getElementById('answer').textContent;
  if(!('speechSynthesis' in window)){alert('ఈ బ్రౌజర్‌లో చదివి వినిపించే సదుపాయం లేదు.');return;}
  const u=new SpeechSynthesisUtterance(text);u.lang='te-IN';speechSynthesis.cancel();speechSynthesis.speak(u);
 }
+function saveHistory(question, answer){
+  let history = JSON.parse(localStorage.getItem('voiceHistory') || '[]');
+  history.unshift({question, answer});
+  history = history.slice(0, 10);
+  localStorage.setItem('voiceHistory', JSON.stringify(history));
+  showHistory();
+}
+
+function showHistory(){
+  const list = document.getElementById('historyList');
+  if(!list) return;
+
+  const history = JSON.parse(localStorage.getItem('voiceHistory') || '[]');
+  list.innerHTML = '';
+
+  history.forEach(item => {
+    const li = document.createElement('li');
+    li.textContent = item.question;
+    list.appendChild(li);
+  });
+}
+
+function clearHistory(){
+  localStorage.removeItem('voiceHistory');
+  showHistory();
+}
+
+showHistory();
 </script>
 </body>
 </html>

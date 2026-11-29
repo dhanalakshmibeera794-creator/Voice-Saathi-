@@ -149,5 +149,302 @@ function clearHistory(){
 
 showHistory();
 </script>
+<style>
+.farmer-dashboard {
+  margin: 20px auto;
+  padding: 18px;
+  max-width: 750px;
+  background: #f0f8ef;
+  border-radius: 15px;
+  color: #183b24;
+  font-family: Arial, sans-serif;
+}
+
+.farmer-dashboard h2 {
+  text-align: center;
+  color: #176b35;
+}
+
+.dashboard-intro {
+  text-align: center;
+  font-size: 14px;
+}
+
+.dashboard-search {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #a5c9aa;
+  border-radius: 9px;
+  box-sizing: border-box;
+  margin: 12px 0;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.dashboard-card {
+  background: white;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 2px 7px #00000012;
+}
+
+.dashboard-card h3 {
+  color: #23743d;
+  font-size: 17px;
+}
+
+.dashboard-card p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dashboard-btn {
+  width: 100%;
+  padding: 10px;
+  background: #218344;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+.dashboard-section {
+  background: white;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 12px;
+}
+
+.dashboard-section li {
+  margin: 10px 0;
+}
+
+.dashboard-result {
+  background: #e0f3df;
+  padding: 12px;
+  margin-top: 12px;
+  border-radius: 8px;
+  line-height: 1.6;
+}
+
+.dashboard-small {
+  font-size: 12px;
+  color: #555;
+}
+
+@media(max-width:420px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<section class="farmer-dashboard" id="farmerDashboard">
+
+<h2>🌾 VoiceSaathi Farmer Dashboard</h2>
+
+<p class="dashboard-intro">
+రైతుల కోసం ఒకే చోట వ్యవసాయ సమాచారం
+</p>
+
+<input
+ class="dashboard-search"
+ id="farmerSearch"
+ type="text"
+ placeholder="పంట లేదా సమాచారం వెతకండి..."
+ oninput="filterFarmerCards()"
+>
+
+<div class="dashboard-grid" id="farmerCards">
+
+<div class="dashboard-card" data-key="వరి paddy rice">
+<h3>🌾 వరి పంట</h3>
+<p>వరి సాగు, నీటి నిర్వహణ, పంట సంరక్షణ సమాచారం.</p>
+<button class="dashboard-btn" onclick="showFarmerInfo('వరి')">వివరాలు</button>
+</div>
+
+<div class="dashboard-card" data-key="పత్తి cotton">
+<h3>🌱 పత్తి పంట</h3>
+<p>పత్తి సాగు మరియు సాధారణ పంట సంరక్షణ సూచనలు.</p>
+<button class="dashboard-btn" onclick="showFarmerInfo('పత్తి')">వివరాలు</button>
+</div>
+
+<div class="dashboard-card" data-key="మిరప chilli">
+<h3>🌶️ మిరప పంట</h3>
+<p>మిరప సాగు, నీటి యాజమాన్యం గురించి సమాచారం.</p>
+<button class="dashboard-btn" onclick="showFarmerInfo('మిరప')">వివరాలు</button>
+</div>
+
+<div class="dashboard-card" data-key="ఎరువులు fertilizer">
+<h3>🧪 ఎరువుల సమాచారం</h3>
+<p>నేల పరీక్ష మరియు ఎరువుల వినియోగంపై సూచనలు.</p>
+<button class="dashboard-btn" onclick="showFarmerInfo('ఎరువులు')">వివరాలు</button>
+</div>
+
+<div class="dashboard-card" data-key="పురుగులు తెగుళ్లు pests">
+<h3>🐛 పురుగులు మరియు తెగుళ్లు</h3>
+<p>పంట సమస్యలను గుర్తించడానికి అవసరమైన వివరాలు.</p>
+<button class="dashboard-btn" onclick="showFarmerInfo('పురుగులు')">వివరాలు</button>
+</div>
+
+<div class="dashboard-card" data-key="వాతావరణం weather">
+<h3>🌦️ వాతావరణం</h3>
+<p>తాజా వాతావరణ సమాచారం కోసం అధికారిక వనరులు చూడండి.</p>
+<button class="dashboard-btn" onclick="showFarmerInfo('వాతావరణం')">వివరాలు</button>
+</div>
+
+<div class="dashboard-card" data-key="ప్రభుత్వ పథకాలు pm kisan">
+<h3>🏛️ రైతు పథకాలు</h3>
+<p>PM-KISAN వంటి పథకాల సమాచారం.</p>
+<button class="dashboard-btn" onclick="showFarmerInfo('పథకాలు')">వివరాలు</button>
+</div>
+
+<div class="dashboard-card" data-key="మార్కెట్ ధరలు market">
+<h3>💰 మార్కెట్ ధరలు</h3>
+<p>e-NAM ద్వారా మార్కెట్ ధరలు తెలుసుకోండి.</p>
+<button class="dashboard-btn" onclick="showFarmerInfo('మార్కెట్ ధరలు')">వివరాలు</button>
+</div>
+
+</div>
+
+<div class="dashboard-section">
+<h3>⭐ ముఖ్యమైన సేవలు</h3>
+<ul>
+<li>PM-KISAN పథకం</li>
+<li>PMFBY పంటల బీమా</li>
+<li>వ్యవసాయ యంత్రాల సబ్సిడీ</li>
+<li>e-NAM మార్కెట్ సమాచారం</li>
+</ul>
+</div>
+
+<div class="dashboard-section">
+<h3>📋 రైతుల రోజువారీ Checklist</h3>
+
+<label><input type="checkbox"> పొలాన్ని పరిశీలించాను</label><br><br>
+
+<label><input type="checkbox"> పంట ఆరోగ్యాన్ని పరిశీలించాను</label><br><br>
+
+<label><input type="checkbox"> నీటి అవసరాన్ని పరిశీలించాను</label><br><br>
+
+<label><input type="checkbox"> వాతావరణ సూచనను పరిశీలించాను</label>
+
+</div>
+
+<div class="dashboard-section">
+<h3>⭐ నాకు ఇష్టమైన సమాచారం</h3>
+
+<button class="dashboard-btn"
+onclick="saveFarmerFavorite('వ్యవసాయ సమాచారం')">
+ఇష్టమైన వాటిలో చేర్చు
+</button>
+
+<ul id="farmerFavorites"></ul>
+</div>
+
+<div class="dashboard-section">
+<h3>📞 రైతులకు సహాయం</h3>
+
+<p>వ్యవసాయ సంబంధిత సందేహాల కోసం స్థానిక వ్యవసాయ అధికారిని సంప్రదించండి.</p>
+
+<p>రైతు కాల్ సెంటర్: 1800-180-1551</p>
+
+<p class="dashboard-small">
+ముఖ్యమైన వ్యవసాయ నిర్ణయాలకు నిపుణుల సలహా తీసుకోండి.
+</p>
+</div>
+
+<div class="dashboard-result" id="farmerInfoResult">
+ఇక్కడ మీ ఎంపిక చేసిన సమాచారం కనిపిస్తుంది.
+</div>
+
+</section>
+
+<script>
+function showFarmerInfo(topic) {
+
+ const result = document.getElementById('farmerInfoResult');
+
+ const messages = {
+
+  'వరి': 'వరి సాగులో నేల పరిస్థితి, నీటి నిర్వహణ మరియు స్థానిక వ్యవసాయ సూచనలను పాటించండి.',
+
+  'పత్తి': 'పత్తి పంటను క్రమం తప్పకుండా పరిశీలించండి. పురుగుల సమస్య ఉంటే వ్యవసాయ అధికారిని సంప్రదించండి.',
+
+  'మిరప': 'మిరప పంటలో నీటి యాజమాన్యం పాటించండి. ఆకులపై మచ్చలు కనిపిస్తే నిపుణుల సలహా తీసుకోండి.',
+
+  'ఎరువులు': 'నేల పరీక్ష ఆధారంగా మాత్రమే ఎరువుల మోతాదును నిర్ణయించండి.',
+
+  'పురుగులు': 'పంట సమస్యను గుర్తించడానికి ఫోటోలు మరియు లక్షణాలను వ్యవసాయ అధికారికి చూపించండి.',
+
+  'వాతావరణం': 'తాజా వాతావరణ సమాచారం కోసం భారత వాతావరణ శాఖ అధికారిక వెబ్‌సైట్ చూడండి: mausam.imd.gov.in',
+
+  'పథకాలు': 'PM-KISAN మరియు ఇతర పథకాల అర్హత వివరాలను అధికారిక ప్రభుత్వ పోర్టల్‌లో ధృవీకరించండి.',
+
+  'మార్కెట్ ధరలు': 'పంటల తాజా మార్కెట్ ధరల కోసం e-NAM అధికారిక వెబ్‌సైట్ చూడండి: enam.gov.in'
+ };
+
+ result.textContent = messages[topic] || 'మరిన్ని వివరాల కోసం స్థానిక వ్యవసాయ అధికారిని సంప్రదించండి.';
+}
+
+function filterFarmerCards() {
+
+ const search = document.getElementById('farmerSearch').value.toLowerCase();
+
+ const cards = document.querySelectorAll('#farmerCards .dashboard-card');
+
+ cards.forEach(card => {
+
+  const keywords = card.dataset.key.toLowerCase();
+
+  card.style.display = keywords.includes(search) ? 'block' : 'none';
+
+ });
+
+}
+
+function saveFarmerFavorite(item) {
+
+ let favorites = JSON.parse(localStorage.getItem('farmerFavorites') || '[]');
+
+ if(!favorites.includes(item)) {
+
+  favorites.push(item);
+
+  localStorage.setItem('farmerFavorites', JSON.stringify(favorites));
+
+ }
+
+ showFarmerFavorites();
+
+}
+
+function showFarmerFavorites() {
+
+ const list = document.getElementById('farmerFavorites');
+
+ if(!list) return;
+
+ const favorites = JSON.parse(localStorage.getItem('farmerFavorites') || '[]');
+
+ list.innerHTML = '';
+
+ favorites.forEach(item => {
+
+  const li = document.createElement('li');
+
+  li.textContent = item;
+
+  list.appendChild(li);
+
+ });
+
+}
+
+showFarmerFavorites();
+</script>
 </body>
 </html>

@@ -428,7 +428,9 @@ function showFarmerFavorites() {
 
  if(!list) return;
 
- const favorites = JSON.parse(localStorage.getItem('farmerFavorites') || '[]');
+ const favorites = JSON.parse(
+  localStorage.getItem('farmerFavorites') || '[]'
+ );
 
  list.innerHTML = '';
 
@@ -436,12 +438,38 @@ function showFarmerFavorites() {
 
   const li = document.createElement('li');
 
-  li.textContent = item;
+  li.textContent = item + ' ';
+
+  const removeBtn = document.createElement('button');
+
+  removeBtn.textContent = '❌ Remove';
+
+  removeBtn.onclick = function() {
+   removeFarmerFavorite(item);
+  };
+
+  li.appendChild(removeBtn);
 
   list.appendChild(li);
 
  });
 
+}
+
+function removeFarmerFavorite(item) {
+
+ let favorites = JSON.parse(
+  localStorage.getItem('farmerFavorites') || '[]'
+ );
+
+ favorites = favorites.filter(f => f !== item);
+
+ localStorage.setItem(
+  'farmerFavorites',
+  JSON.stringify(favorites)
+ );
+
+ showFarmerFavorites();
 }
 
 showFarmerFavorites();
